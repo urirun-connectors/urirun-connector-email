@@ -94,8 +94,8 @@ def folders_query_list(imap_host: str = '', user: str = '', password: str = '') 
         return _fail(str(exc), "email-folders")
 
 
-@conn.handler("message/command/move", isolated=True, gated=True,
-              meta={"label": "Move messages by UID to a folder (e.g. Junk/Spam) via IMAP — GATED, non-destructive"})
+@conn.handler("message/command/move", isolated=True,
+              meta={"gated": True, "label": "Move messages to a folder (Junk/Spam) via IMAP — GATED, non-destructive"})
 def message_command_move(imap_host: str = '', user: str = '', password: str = '',
                          folder: str = 'INBOX', dest: str = 'Junk', uids: list | None = None) -> dict[str, Any]:
     """Move messages to ``dest`` (the Junk/Spam folder) — what Thunderbird does for spam.
