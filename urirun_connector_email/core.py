@@ -74,6 +74,56 @@ def message_command_delete(imap_host: str = '', user: str = '', password: str = 
         return _fail(str(exc), "email-delete")
 
 
+@conn.handler("folders/query/list", isolated=False,
+              meta={"label": "List IMAP folders (find the Junk/Spam folder) — read-only"})
+def folders_query_list(imap_host: str = '', user: str = '', password: str = '') -> dict[str, Any]:
+    """List mailbox folders so the spam workflow can target the real Junk/Spam folder."""
+    try:
+        import imaplib, re as _re
+        if not (imap_host and user and password): return _fail('creds required', 'email-folders')
+        m = imaplib.IMAP4_SSL(imap_host); m.login(user, password)
+        typ, data = m.list(); m.logout()
+        names = []
+        for line in data or []:
+            s = line.decode() if isinstance(line, bytes) else str(line)
+            mm = _re.search(r'"([^"]*)"\s*$', s) or _re.search(r'([^ ]+)\s*$', s)
+            if mm: names.append(mm.group(1))
+        junk = next((n for n in names if n.lower() in ('junk', 'spam', 'junk e-mail', '[gmail]/spam')), None)
+        return _ok(action='email-folders', folders=names, junk_folder=junk)
+    except Exception as exc:  # noqa: BLE001
+        return _fail(str(exc), "email-folders")
+
+
+@conn.handler("message/command/move", isolated=True, gated=True,
+              meta={"label": "Move messages by UID to a folder (e.g. Junk/Spam) via IMAP — GATED, non-destructive"})
+def message_command_move(imap_host: str = '', user: str = '', password: str = '',
+                         folder: str = 'INBOX', dest: str = 'Junk', uids: list | None = None) -> dict[str, Any]:
+    """Move messages to ``dest`` (the Junk/Spam folder) — what Thunderbird does for spam.
+    Non-destructive (copy to dest + remove from source), reversible from the folder. GATED:
+    the executor requires an approval:// gate before it runs (it mutates the mailbox)."""
+    try:
+        import imaplib
+        if not uids: return _fail('uids required', 'email-move')
+        if not (imap_host and user and password): return _fail('creds required', 'email-move')
+        m = imaplib.IMAP4_SSL(imap_host); m.login(user, password); m.select(folder)
+        moved = []
+        for u in uids:
+            uid = u if isinstance(u, str) else u.decode()
+            # prefer server-side MOVE (RFC 6851); fall back to COPY + \Deleted
+            try:
+                typ, _ = m.uid('move', uid, dest)
+                if typ != 'OK':
+                    raise imaplib.IMAP4.error('MOVE unsupported')
+            except Exception:  # noqa: BLE001
+                m.uid('copy', uid, dest)
+                m.uid('store', uid, '+FLAGS', '(\\Deleted)')
+            moved.append(uid)
+        m.expunge(); m.logout()
+        return _ok(action='email-move', dest=dest, moved=moved, count=len(moved))
+    except Exception as exc:  # noqa: BLE001
+        return _fail(str(exc), "email-move")
+
+
 def urirun_bindings() -> dict[str, Any]:
     return conn.bindings()
 
