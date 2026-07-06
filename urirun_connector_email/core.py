@@ -59,7 +59,9 @@ def message_query_classify(messages: list | None = None) -> dict[str, Any]:
 
 
 @conn.handler("message/command/delete", isolated=True,
-              meta={"label": "Delete messages by UID via IMAP — GATED (destructive)"})
+              meta={"label": "Delete messages by UID via IMAP — GATED (destructive)",
+                    "reversible": False,
+                    "reason": "IMAP expunge jest trwały — cechy 'message exists' nie odtworzymy bez backupu"})
 def message_command_delete(imap_host: str = '', user: str = '', password: str = '', folder: str = 'INBOX', uids: list | None = None) -> dict[str, Any]:
     """Delete by UID. Destructive — executor requires approval:// gate."""
     try:
@@ -95,7 +97,10 @@ def folders_query_list(imap_host: str = '', user: str = '', password: str = '') 
 
 
 @conn.handler("message/command/move", isolated=True,
-              meta={"gated": True, "label": "Move messages to a folder (Junk/Spam) via IMAP — GATED, non-destructive"})
+              meta={"gated": True, "label": "Move messages to a folder (Junk/Spam) via IMAP — GATED, non-destructive",
+                    "reversible": True,
+                    "inverse": [{"technique": "move-back", "feature": "message.folder",
+                                 "how": "odtwórz cechę 'folder' — przenieś wiadomości z powrotem do źródła"}]})
 def message_command_move(imap_host: str = '', user: str = '', password: str = '',
                          folder: str = 'INBOX', dest: str = 'Junk', uids: list | None = None) -> dict[str, Any]:
     """Move messages to ``dest`` (the Junk/Spam folder) — what Thunderbird does for spam.
