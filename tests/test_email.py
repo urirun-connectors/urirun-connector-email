@@ -10,19 +10,24 @@ def test_bindings_expose_all_routes():
 
 
 class _FakeIMAP:
-    """In-memory IMAP4_SSL double: a Junk folder + one spam and one ham message in INBOX."""
+    """In-memory IMAP4_SSL double: a Junk folder + one spam and one ham message in INBOX.
+
+    ``mailboxes`` lives on the class so it survives across instances -- real IMAP handlers
+    open a fresh connection (a fresh IMAP4_SSL(...)) per call, same as the mailbox server.
+    """
+
+    mailboxes = {
+        "INBOX": {b"1": b"ham", b"2": b"spam"},
+        "Junk": {},
+    }
+    _headers = {
+        b"1": (b"From: friend@example.com\r\nSubject: Lunch tomorrow?\r\nDate: today\r\n"),
+        b"2": (b"From: prize@lottery.biz\r\nSubject: You are a WINNER, click here\r\nDate: today\r\n"),
+    }
 
     def __init__(self, host):
         self.host = host
-        self.mailboxes = {
-            "INBOX": {b"1": b"ham", b"2": b"spam"},
-            "Junk": {},
-        }
         self._selected = "INBOX"
-        self._headers = {
-            b"1": (b"From: friend@example.com\r\nSubject: Lunch tomorrow?\r\nDate: today\r\n"),
-            b"2": (b"From: prize@lottery.biz\r\nSubject: You are a WINNER, click here\r\nDate: today\r\n"),
-        }
 
     def login(self, user, password):
         return "OK", [b"logged in"]
