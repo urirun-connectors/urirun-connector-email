@@ -11,8 +11,10 @@ from typing import Any
 
 import urirun
 
+from . import _urirun_compat
+
 CONNECTOR_ID = "email"
-conn = urirun.connector(CONNECTOR_ID, scheme="email")
+conn = _urirun_compat.connector(CONNECTOR_ID, scheme="email")
 
 
 def _ok(**kw: Any) -> dict[str, Any]:
@@ -132,13 +134,32 @@ def message_command_move(imap_host: str = '', user: str = '', password: str = ''
 def urirun_bindings() -> dict[str, Any]:
     return conn.bindings()
 
+@conn.handler("email://host/doctor/query/report", isolated=True, meta={"label": "Connector readiness report"})
+def doctor() -> dict[str, Any]:
+    """Return a safe, read-only connector readiness report for CI smoke tests."""
+    return {
+        "ok": True,
+        "connector": CONNECTOR_ID,
+        "version": _connector_version(),
+        "status": "ready",
+    }
+
+
+def _connector_version() -> str:
+    try:
+        from importlib.metadata import version
+
+        return version("urirun-connector-email")
+    except Exception:
+        return "0.1.0"
+
 
 def connector_manifest() -> dict[str, Any]:
-    return urirun.load_manifest(__package__) or {"id": CONNECTOR_ID}
+    return _urirun_compat.load_manifest(__package__) or {"id": CONNECTOR_ID}
 
 
 def main(argv: list[str] | None = None) -> int:
-    return conn.cli(argv, manifest_prose=urirun.load_manifest(__package__))
+    return conn.cli(argv, manifest_prose=_urirun_compat.load_manifest(__package__))
 
 
 if __name__ == "__main__":
