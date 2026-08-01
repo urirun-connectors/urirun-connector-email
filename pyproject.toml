@@ -12,6 +12,9 @@ license = { text = "Apache-2.0" }
 authors = [{ name = "Tom Sapletta" }]
 dependencies = ["urirun>=0.4.14"]
 
+[project.scripts]
+urirun-connector-email = "urirun_connector_email.core:main"
+
 [project.entry-points."urirun.bindings"]
 email = "urirun_connector_email.core:urirun_bindings"
 
