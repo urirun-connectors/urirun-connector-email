@@ -44,10 +44,12 @@
     "email"
   ],
   "routes": [
+    "email://host/doctor/query/report",
+    "email://host/folders/query/list",
     "email://host/inbox/query/list",
-    "email://host/local/thunderbird/query/extract_invoices",
-    "email://host/message/command/send",
-    "email://host/message/query/read"
+    "email://host/message/command/delete",
+    "email://host/message/command/move",
+    "email://host/message/query/classify"
   ],
   "examples": [
     {

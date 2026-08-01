@@ -14,7 +14,7 @@ from urirun_connectors_toolkit.contract_gate import conform, envelope_violation 
 from urirun_contract.contract_lint import lint_handler_signatures  # noqa: E402
 
 
-ROUTE_SEND = "email://host/message/command/send"
+ROUTE_CLASSIFY = "email://host/message/query/classify"
 
 
 def test_contracts_conform():
@@ -29,37 +29,15 @@ def test_contracts_match_live_handler_signatures():
 def test_bindings_carry_contract_metadata():
     bindings = mail.urirun_bindings()["bindings"]
     assert set(CONTRACTS) == {uri.removeprefix("email://host/") for uri in bindings}
-    contract = bindings[ROUTE_SEND]["meta"]["contract"]
-    assert contract["effect"] == "command"
+    contract = bindings[ROUTE_CLASSIFY]["meta"]["contract"]
+    assert contract["effect"] == "query"
     assert contract["reversible"] is False
-    assert contract["output"]["sent"] == "const:true"
+    assert contract["output"]["spam_count"] == "int"
 
 
-def test_mocked_send_output_satisfies_contract(monkeypatch):
-    monkeypatch.setenv("EMAIL_SMTP_HOST", "smtp.example.com")
-    monkeypatch.setenv("EMAIL_USER", "me@example.com")
-    monkeypatch.setenv("EMAIL_PASS", "secret")
-
-    class _SMTP:
-        def __init__(self, host, port):
-            self.host = host
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            return False
-
-        def starttls(self):
-            return None
-
-        def login(self, user, password):
-            return None
-
-        def send_message(self, message):
-            return None
-
-    monkeypatch.setattr(core.smtplib, "SMTP", _SMTP)
-    env = mail.send(to="x@y.com", subject="s", body="b")
-    bad = envelope_violation(CONTRACTS["message/command/send"], env)
-    assert bad is None, f"send output violates contract: {bad}\nenvelope={env}"
+def test_classify_output_satisfies_contract():
+    env = core.message_query_classify([
+        {"uid": "1", "subject": "Lottery winner", "from": "x@example.com"}
+    ])
+    bad = envelope_violation(CONTRACTS["message/query/classify"], env)
+    assert bad is None, f"classify output violates contract: {bad}\nenvelope={env}"

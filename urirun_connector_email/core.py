@@ -154,6 +154,16 @@ def _connector_version() -> str:
         return "0.1.0"
 
 
+try:
+    from urirun_connectors_toolkit.contract_gate import attach_contracts as _attach_contracts
+
+    from .contracts import CONTRACTS as _CONTRACTS
+
+    _attach_contracts(conn, _CONTRACTS)
+except Exception:  # noqa: BLE001 - contract metadata is optional enrichment
+    pass
+
+
 def connector_manifest() -> dict[str, Any]:
     return _urirun_compat.load_manifest(__package__) or {"id": CONNECTOR_ID}
 
