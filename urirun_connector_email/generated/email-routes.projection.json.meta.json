@@ -1,0 +1,23 @@
+{
+  "artifactSha256": "sha256:2c4786cdf53a27c3a87908389a85a05ec7ca7d807afb3170344eb8e2c69bfb69",
+  "entryCount": 6,
+  "extraArtifacts": [
+    {
+      "artifactSha256": "sha256:8902ad186ff46feac269e1fdb741a881632d68bf848bcf382397b3f2cf564dbf",
+      "format": "toon@1",
+      "path": "urirun_connector_email/generated/email-routes.toon"
+    }
+  ],
+  "generator": {
+    "name": "wellmanifest-registry",
+    "version": "0.1.0"
+  },
+  "projectionId": "EMAIL_ROUTES_V1",
+  "schema": "wellmanifest.registry/sidecar/v1",
+  "semanticSha256": "sha256:c0ca2fe18b40959dc231fbed5999425ef09d2f23144d0fb9dd205a5654b75e63",
+  "source": "urirun_connector_email/connector.registry.policy",
+  "specSha256": "sha256:366a9904155336bf3601e7136dd649ca318b9de3a46e7635e4845c14c6af080c",
+  "target": "urirun_connector_email/generated/email-routes.projection.json",
+  "targetFormat": "repo-json@1",
+  "targetSchema": "wellmanifest.registry/connectors/v1"
+}
