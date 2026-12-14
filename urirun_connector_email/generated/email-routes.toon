@@ -1,0 +1,8 @@
+# wellmanifest.registry/toon@1 projection=EMAIL_ROUTES_V1 schema=wellmanifest.registry/connectors/v1
+entries[6]{id,uri,source_kind,effects}:
+  email://host/doctor/query/report,email://host/doctor/query/report,connector,read
+  email://host/folders/query/list,email://host/folders/query/list,connector,read
+  email://host/inbox/query/list,email://host/inbox/query/list,connector,read
+  email://host/message/command/delete,email://host/message/command/delete,connector,write
+  email://host/message/command/move,email://host/message/command/move,connector,write
+  email://host/message/query/classify,email://host/message/query/classify,connector,read

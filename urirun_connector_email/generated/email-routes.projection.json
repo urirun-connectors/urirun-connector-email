@@ -1,0 +1,86 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:63c3cb6ce60aaf4082b9e0a8bebe5f89e89470d04064594551a080b4f433b898",
+      "effects": [
+        "read"
+      ],
+      "id": "email://host/doctor/query/report",
+      "scheme": "email",
+      "source_id": "EMAIL_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_email/connector.manifest.json",
+      "uri": "email://host/doctor/query/report"
+    },
+    {
+      "content_sha256": "sha256:63c3cb6ce60aaf4082b9e0a8bebe5f89e89470d04064594551a080b4f433b898",
+      "effects": [
+        "read"
+      ],
+      "id": "email://host/folders/query/list",
+      "scheme": "email",
+      "source_id": "EMAIL_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_email/connector.manifest.json",
+      "uri": "email://host/folders/query/list"
+    },
+    {
+      "content_sha256": "sha256:63c3cb6ce60aaf4082b9e0a8bebe5f89e89470d04064594551a080b4f433b898",
+      "effects": [
+        "read"
+      ],
+      "id": "email://host/inbox/query/list",
+      "scheme": "email",
+      "source_id": "EMAIL_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_email/connector.manifest.json",
+      "uri": "email://host/inbox/query/list"
+    },
+    {
+      "content_sha256": "sha256:63c3cb6ce60aaf4082b9e0a8bebe5f89e89470d04064594551a080b4f433b898",
+      "effects": [
+        "write"
+      ],
+      "id": "email://host/message/command/delete",
+      "scheme": "email",
+      "source_id": "EMAIL_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_email/connector.manifest.json",
+      "uri": "email://host/message/command/delete"
+    },
+    {
+      "content_sha256": "sha256:63c3cb6ce60aaf4082b9e0a8bebe5f89e89470d04064594551a080b4f433b898",
+      "effects": [
+        "write"
+      ],
+      "id": "email://host/message/command/move",
+      "scheme": "email",
+      "source_id": "EMAIL_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_email/connector.manifest.json",
+      "uri": "email://host/message/command/move"
+    },
+    {
+      "content_sha256": "sha256:63c3cb6ce60aaf4082b9e0a8bebe5f89e89470d04064594551a080b4f433b898",
+      "effects": [
+        "read"
+      ],
+      "id": "email://host/message/query/classify",
+      "scheme": "email",
+      "source_id": "EMAIL_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_email/connector.manifest.json",
+      "uri": "email://host/message/query/classify"
+    }
+  ],
+  "entry_count": 6,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "EMAIL_ROUTES_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "urirun_connector_email/connector.registry.policy",
+  "spec_sha256": "sha256:366a9904155336bf3601e7136dd649ca318b9de3a46e7635e4845c14c6af080c",
+  "target_schema": "wellmanifest.registry/connectors/v1",
+  "ttl": null
+}
